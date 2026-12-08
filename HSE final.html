@@ -1240,6 +1240,9 @@ function monthsFromData(arr, fallbackN){
     if(maxKey===null || k>maxKey) maxKey=k;
   });
   if(minKey===null) return lastMonths(fallbackN||6, null);
+  // axis always runs up to the current month, even if no entries logged yet
+  const nowKeyMD = ymKeyLocal(new Date());
+  if(maxKey < nowKeyMD) maxKey = nowKeyMD;
   const [y1,m1]=minKey.split('-').map(Number);
   const [y2,m2]=maxKey.split('-').map(Number);
   const out=[]; let y=y1, m=m1;
@@ -1281,7 +1284,10 @@ function monthsFromKeys(keys, fallbackN){
   if(!present.length) return lastMonths(fallbackN||6, null).map(m=>label(m.key));
 
   const [y1,m1] = present[0].split('-').map(Number);
-  const [y2,m2] = present[present.length-1].split('-').map(Number);
+  // axis always runs up to the current month (or later data), even with no closures yet
+  const nowKeyMK = ymKeyLocal(new Date());
+  const lastKey = present[present.length-1] < nowKeyMK ? nowKeyMK : present[present.length-1];
+  const [y2,m2] = lastKey.split('-').map(Number);
   const span = (y2-y1)*12 + (m2-m1) + 1;
   if(span > MAX_FILLED_SPAN) return present.map(label);
 
